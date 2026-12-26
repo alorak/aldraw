@@ -31,6 +31,26 @@ function Shell({ editor }: { editor: Editor }) {
   const [paletteOpen, setPaletteOpen] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // menü: dışarı tıklayınca ya da Esc ile kapanır
+  useEffect(() => {
+    if (!menuOpen && !aboutOpen) return
+    const onDown = (e: PointerEvent) => {
+      if (menuOpen && !menuRef.current?.contains(e.target as Node)) setMenuOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        setAboutOpen(false)
+      }
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey, true)
+    }
+  }, [menuOpen, aboutOpen])
   const [toast, setToast] = useState('')
   const [fileName, setFileName] = useState('diyagram')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -222,7 +242,7 @@ function Shell({ editor }: { editor: Editor }) {
     <div className="app">
       <Canvas onDropData={onDropData} />
 
-      <div className="topleft panel">
+      <div className="topleft panel" ref={menuRef}>
         <button className="tb-btn" title="Menü" onClick={() => setMenuOpen((o) => !o)}>
           <G name="menu" />
         </button>
