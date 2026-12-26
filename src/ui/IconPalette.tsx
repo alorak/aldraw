@@ -207,7 +207,7 @@ export function IconPalette({
               </button>
               {msg && <p className="im-msg">{msg}</p>}
               <ul className="im-info">
-                <li>ZIP içindeki her klasör ayrı bir set olur; klasörsüz dosyalar tek sette toplanır.</li>
+                <li>Her ZIP kendi adıyla ayrı bir set olur; tek tek eklenen dosyalar “İçe aktarılanlar” setinde toplanır.</li>
                 <li>Eklenen ikonlar yalnızca bu tarayıcıda saklanır, hiçbir yere yüklenmez.</li>
                 <li>Paketlerin kullanım koşulları üreticisine aittir.</li>
               </ul>
