@@ -261,7 +261,7 @@ function Shell({ editor }: { editor: Editor }) {
         <button className="tb-btn" title="Yinele (Ctrl+Shift+Z)" disabled={!editor.canRedo()} onClick={() => editor.redo()}>
           <G name="redo" />
         </button>
-        <button className={`tb-btn ${paletteOpen ? 'active-soft' : ''}`} title="İkonlar (I)" onClick={() => setPaletteOpen((o) => !o)}>
+        <button className={`tb-btn mobile-only ${paletteOpen ? 'active-soft' : ''}`} title="İkonlar (I)" onClick={() => setPaletteOpen((o) => !o)}>
           <G name="icons" />
         </button>
         {menuOpen && (
@@ -301,7 +301,20 @@ function Shell({ editor }: { editor: Editor }) {
         {(!mobile || styleOpen) && <StylePanel />}
       </div>
 
-      {paletteOpen && <IconPalette onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} onPlaced={() => mobile && setPaletteOpen(false)} />}
+      {mobile ? (
+        paletteOpen && <IconPalette mobile onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} onPlaced={() => setPaletteOpen(false)} />
+      ) : (
+        <>
+          <IconPalette collapsed={!paletteOpen} onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} />
+          {!paletteOpen && (
+            <button className="ip-tab" title="İkonları aç (I)" aria-label="İkonları aç" onClick={() => setPaletteOpen(true)}>
+              <G name="icons" />
+              <span>İkonlar</span>
+              <G name="expand" />
+            </button>
+          )}
+        </>
+      )}
 
       {hasSel && (
         <div className="selbar panel">

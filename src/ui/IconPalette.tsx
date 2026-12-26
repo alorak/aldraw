@@ -8,7 +8,19 @@ export const ICON_MIME = 'application/x-aldraw-icon'
 // sürükle-bırak sırasında ikonu bulabilmek için
 export const iconRegistry = new Map<string, IconDef>()
 
-export function IconPalette({ onClose, viewportCenter, onPlaced }: { onClose: () => void; viewportCenter: () => { x: number; y: number }; onPlaced?: () => void }) {
+export function IconPalette({
+  onClose,
+  viewportCenter,
+  onPlaced,
+  collapsed = false,
+  mobile = false,
+}: {
+  onClose: () => void
+  viewportCenter: () => { x: number; y: number }
+  onPlaced?: () => void
+  collapsed?: boolean
+  mobile?: boolean
+}) {
   const editor = useEditor()
   const [setId, setSetId] = useState(BUILTIN_SETS[0].id)
   const [icons, setIcons] = useState<IconDef[]>([])
@@ -86,11 +98,11 @@ export function IconPalette({ onClose, viewportCenter, onPlaced }: { onClose: ()
   }
 
   return (
-    <aside className="icon-palette" onPointerDown={(e) => e.stopPropagation()}>
+    <aside className={`icon-palette ${collapsed ? 'collapsed' : ''}`} aria-hidden={collapsed || undefined} inert={collapsed || undefined} onPointerDown={(e) => e.stopPropagation()}>
       <div className="ip-head">
         <strong>İkonlar</strong>
-        <button className="tb-btn small" title="Kapat" onClick={onClose}>
-          ×
+        <button className="tb-btn small" title={mobile ? 'Kapat' : 'Paneli küçült (I)'} aria-label={mobile ? 'Kapat' : 'Paneli küçült'} onClick={onClose}>
+          {mobile ? '×' : <G name="collapse" />}
         </button>
       </div>
       <select className="ip-set" value={setId} onChange={(e) => setSetId(e.target.value)}>
