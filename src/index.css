@@ -163,7 +163,11 @@ button {
   flex-direction: column;
   gap: 6px;
   max-height: calc(100vh - 90px);
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.style-panel * {
+  min-width: 0;
 }
 .colors {
   display: grid;
@@ -231,6 +235,7 @@ button {
   accent-color: var(--accent);
 }
 .slider-row .num {
+  flex: none;
   width: 52px;
   height: 28px;
   border: 1px solid var(--panel-border);
@@ -329,11 +334,13 @@ button {
   flex: 1;
   overflow: auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   align-content: start;
+  overflow-x: hidden;
 }
 .ip-item {
+  min-width: 0;
   border: 1px solid transparent;
   background: transparent;
   border-radius: 9px;
@@ -478,4 +485,21 @@ button {
   white-space: pre-wrap;
   padding-left: 8px;
   padding-right: 8px;
+}
+
+@media (max-width: 760px) {
+  .file-name {
+    width: 84px;
+  }
+  .icon-palette {
+    width: 220px;
+    top: 112px;
+  }
+  .topright {
+    top: 60px;
+  }
+  .toolbar > .tb-btn {
+    height: 36px;
+    min-width: 36px;
+  }
 }

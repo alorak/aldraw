@@ -64,10 +64,11 @@ export function G({ name, size = 20 }: { name: string; size?: number }) {
   }
   if (name.startsWith('geo-')) {
     const geo = name.slice(4)
+    const [w, h] = geo === 'oval' ? [18, 10] : geo === 'cloud' ? [20, 15] : geo === 'ellipse' ? [18, 13] : [16, 16]
     return (
       <svg width={size} height={size} viewBox="0 0 24 24">
-        <g transform="translate(4 4)">
-          <path d={geoPath(geo, 16, 16)} {...S} />
+        <g transform={`translate(${(24 - w) / 2} ${(24 - h) / 2})`}>
+          <path d={geoPath(geo, w, h)} {...S} />
           {geo === 'x-box' && <path {...S} d="M0 0L16 16M16 0L0 16" />}
           {geo === 'check-box' && <path {...S} d="M4 8l3 3 5-6" />}
         </g>
