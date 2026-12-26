@@ -503,3 +503,25 @@ button {
     min-width: 36px;
   }
 }
+
+.modal-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 30, 50, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+.modal {
+  background: var(--panel);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  width: min(460px, 92vw);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.modal ul {
+  padding-left: 18px;
+}

@@ -277,6 +277,18 @@ export class Editor {
     }, opts)
   }
 
+  /** Stilin uygulanacağı şekiller: gruplar yerine içindeki şekiller (ikon resmi hariç) */
+  styleTargets(ids: string[] = this.state.selected): AnyShape[] {
+    const out: AnyShape[] = []
+    for (const id of ids) {
+      const s = this.shape(id)
+      if (!s) continue
+      if (s.type === 'group') out.push(...descendantsOf(this.state.records, s.id).filter((c) => c.type !== 'group' && c.type !== 'image'))
+      else out.push(s)
+    }
+    return out
+  }
+
   /** Seçili şekillere stil uygular ve sonraki şekiller için varsayılanı değiştirir */
   applyStyle(key: string, value: unknown) {
     if (key === 'opacity') this.set({ style: { ...this.state.style, opacity: value as number } })
@@ -285,7 +297,7 @@ export class Editor {
       const sk = (map[key] ?? key) as keyof StyleDefaults
       if (sk in this.state.style) this.set({ style: { ...this.state.style, [sk]: value } })
     }
-    const ids = this.state.selected
+    const ids = key === 'opacity' ? this.state.selected : this.styleTargets().map((s) => s.id)
     if (!ids.length) return
     this.updateShapes(ids, (s) => {
       if (key === 'opacity') s.opacity = value as number

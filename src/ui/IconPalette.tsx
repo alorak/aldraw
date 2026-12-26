@@ -53,7 +53,6 @@ export function IconPalette({ onClose, viewportCenter }: { onClose: () => void; 
   }, [icons, query])
 
   const urls = useMemo(() => new Map(filtered.map((i) => [i.id, iconDataUrl(i)])), [filtered])
-  const builtin = BUILTIN_SETS.find((s) => s.id === setId)
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return
@@ -137,7 +136,7 @@ export function IconPalette({ onClose, viewportCenter }: { onClose: () => void; 
         <input type="checkbox" checked={withLabel} onChange={(e) => setWithLabel(e.target.checked)} /> Altına ad yaz
       </label>
       <div className="ip-foot">
-        <button className="text-btn" onClick={() => fileRef.current?.click()}>
+        <button className="text-btn" title="Cisco, AWS, Azure gibi resmi paketleri kendi indirdiğin ZIP ile ekleyebilirsin; tarayıcında saklanır." onClick={() => fileRef.current?.click()}>
           <G name="upload" size={16} /> SVG / PNG / ZIP içe aktar
         </button>
         {userSets.some((s) => s.id === setId) && (
@@ -147,12 +146,6 @@ export function IconPalette({ onClose, viewportCenter }: { onClose: () => void; 
         )}
         <input ref={fileRef} type="file" multiple accept=".svg,.png,.jpg,.jpeg,.webp,.gif,.zip" hidden onChange={(e) => onFiles(e.target.files).finally(() => (e.target.value = ''))} />
         {msg && <p className="ip-msg">{msg}</p>}
-        {builtin && (
-          <p className="ip-lic">
-            {builtin.source} · {builtin.license}
-          </p>
-        )}
-        <p className="ip-lic">Cisco, AWS, Azure gibi resmi ikon paketlerini kendi indirdiğin ZIP ile ekleyebilirsin; tarayıcında saklanır.</p>
       </div>
     </aside>
   )

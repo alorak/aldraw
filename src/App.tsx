@@ -10,6 +10,7 @@ import type { AnyShape, ArrowBinding, RecordMap, Vec } from './model/types'
 import { EditorContext, useEditorState } from './model/useEditor'
 import { G } from './ui/glyphs'
 import { ICON_MIME, IconPalette, iconRegistry } from './ui/IconPalette'
+import { BUILTIN_SETS } from './icons/sets'
 import { StylePanel } from './ui/StylePanel'
 import { Toolbar } from './ui/Toolbar'
 
@@ -29,6 +30,7 @@ function Shell({ editor }: { editor: Editor }) {
   const state = useEditorState()
   const [paletteOpen, setPaletteOpen] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [aboutOpen, setAboutOpen] = useState(false)
   const [toast, setToast] = useState('')
   const [fileName, setFileName] = useState('diyagram')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -244,6 +246,7 @@ function Shell({ editor }: { editor: Editor }) {
             <button onClick={savePng}>{hasSel ? 'Seçimi PNG olarak indir' : 'PNG olarak indir'}</button>
             <div className="pop-divider" />
             <button onClick={() => editor.set({ grid: !state.grid })}>{state.grid ? 'Izgarayı gizle' : 'Izgarayı göster'}</button>
+            <button onClick={() => setAboutOpen(true)}>Hakkında ve lisanslar</button>
           </div>
         )}
         <input
@@ -320,6 +323,29 @@ function Shell({ editor }: { editor: Editor }) {
           <G name="grid" />
         </button>
       </div>
+
+      {aboutOpen && (
+        <div className="modal-back" onClick={() => setAboutOpen(false)}>
+          <div className="modal" role="dialog" aria-label="Hakkında ve lisanslar" onClick={(e) => e.stopPropagation()}>
+            <div className="ip-head">
+              <strong>aldraw · ikon lisansları</strong>
+              <button className="tb-btn small" title="Kapat" onClick={() => setAboutOpen(false)}>
+                ×
+              </button>
+            </div>
+            <ul>
+              {BUILTIN_SETS.map((s) => (
+                <li key={s.id}>
+                  <b>{s.name}:</b> {s.source}, {s.license}
+                </li>
+              ))}
+            </ul>
+            <p>Kubernetes logosu The Linux Foundation'ın, Simple Icons logoları sahiplerinin markasıdır. Debian ve Jenkins logoları CC-BY-SA-3.0, Git logosu CC-BY-3.0 lisanslıdır.</p>
+            <p>Cisco, AWS, Azure gibi resmi ikon paketlerini İkonlar panelinden kendi indirdiğin ZIP ile ekleyebilirsin; tarayıcında saklanır.</p>
+            <p>.tldr dosyaları tldraw 5.7 şemasıyla uyumludur. Lisans metinleri depodaki licenses klasöründedir.</p>
+          </div>
+        </div>
+      )}
 
       {toast && <div className="toast">{toast}</div>}
     </div>

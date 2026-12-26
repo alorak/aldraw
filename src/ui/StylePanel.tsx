@@ -18,15 +18,18 @@ const HEADS: { v: string; label: string }[] = [
 export function StylePanel() {
   const editor = useEditor()
   const state = useEditorState()
-  const sel = editor.selectedShapes()
+  const selected = editor.selectedShapes()
+  // grup seçiliyse içindeki alt yazı vb. şekillerin stilini göster
+  const sel = editor.styleTargets()
   const tool = state.tool
   const toolTypes: Record<string, string> = { geo: 'geo', draw: 'draw', highlight: 'highlight', line: 'line', text: 'text', arrow: 'arrow' }
-  const types = sel.length ? [...new Set(sel.map((s) => s.type))] : toolTypes[tool] ? [toolTypes[tool]] : []
+  const types = sel.length ? [...new Set(sel.map((s) => s.type))] : selected.length ? [...new Set(selected.map((s) => s.type))] : toolTypes[tool] ? [toolTypes[tool]] : []
   if (!types.length) return null
   const first: AnyShape | undefined = sel[0]
   const st = state.style
   const val = (k: string): any => {
-    if (first) return k === 'opacity' ? first.opacity : first.props?.[k]
+    if (k === 'opacity' && selected[0]) return selected[0].opacity
+    if (first) return first.props?.[k]
     if (k === 'kind') return st.arrowKind
     return (st as any)[k]
   }
