@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { BUILTIN_SETS, iconDataUrl, importIconFiles, loadUserSets, saveUserSets, type IconDef, type UserIconSet } from '../icons/sets'
 import { placeIcon } from '../icons/place'
+import previews from '../icons/generated/previews.json'
 import { useEditor } from '../model/useEditor'
 import { G } from './glyphs'
 
@@ -112,7 +113,14 @@ export function IconPalette({
     if (setId === id) setSetId(BUILTIN_SETS[0].id)
   }
 
-  const allSets = [...BUILTIN_SETS.map((s) => ({ id: s.id, name: s.name, user: false })), ...userSets.map((s) => ({ id: s.id, name: s.name, user: true }))]
+  const allSets = useMemo(() => {
+    const pv = previews as Record<string, IconDef>
+    return [
+      ...BUILTIN_SETS.map((s) => ({ id: s.id, name: s.name, user: false, thumb: pv[s.id] ? iconDataUrl(pv[s.id]) : '' })),
+      ...userSets.map((s) => ({ id: s.id, name: `${s.name} (${s.icons.length})`, user: true, thumb: s.icons[0] ? iconDataUrl(s.icons[0]) : '' })),
+    ]
+  }, [userSets])
+  const currentName = allSets.find((s) => s.id === setId)?.name ?? ''
 
   return (
     <aside className={`icon-palette ${collapsed ? 'collapsed' : ''}`} aria-hidden={collapsed || undefined} inert={collapsed || undefined} onPointerDown={(e) => e.stopPropagation()}>
@@ -131,14 +139,22 @@ export function IconPalette({
       </div>
       <div className="ip-sets" role="tablist" aria-label="İkon setleri">
         {allSets.map((s) => (
-          <button key={s.id} role="tab" aria-selected={s.id === setId} className={`ip-chip ${s.id === setId ? 'on' : ''} ${s.user ? 'user' : ''}`} onClick={() => setSetId(s.id)}>
-            {s.name}
+          <button
+            key={s.id}
+            role="tab"
+            aria-selected={s.id === setId}
+            aria-label={s.name}
+            title={s.name}
+            className={`ip-cat ${s.id === setId ? 'on' : ''} ${s.user ? 'user' : ''}`}
+            onClick={() => setSetId(s.id)}
+          >
+            {s.thumb ? <img src={s.thumb} alt="" draggable={false} /> : <G name="icons" size={20} />}
           </button>
         ))}
       </div>
       <label className="ip-search">
         <G name="search" size={16} />
-        <input placeholder="Ara: router, firewall…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder={currentName ? `${currentName} içinde ara…` : 'Ara…'} value={query} onChange={(e) => setQuery(e.target.value)} />
         {query && (
           <button className="ip-clear" aria-label="Aramayı temizle" onClick={() => setQuery('')}>
             <G name="close" size={14} />

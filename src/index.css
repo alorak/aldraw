@@ -367,7 +367,6 @@ button {
   color: #c62828;
 }
 .ip-icon-btn:focus-visible,
-.ip-chip:focus-visible,
 .ip-item:focus-visible,
 .im-drop:focus-visible {
   outline: 2px solid var(--accent);
@@ -375,31 +374,64 @@ button {
 }
 .ip-sets {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  background: #f3f4f7;
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.ip-chip {
-  border: 1px solid var(--panel-border);
-  background: #fff;
-  color: #3b4250;
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
-  font-weight: 500;
+.ip-sets::-webkit-scrollbar {
+  display: none;
+}
+.ip-cat {
+  position: relative;
+  flex: 1 0 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  color: var(--muted);
+  transition: background 0.12s, box-shadow 0.12s;
 }
-.ip-chip:hover {
-  background: var(--hover);
+.ip-cat img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  opacity: 0.55;
+  filter: grayscale(0.6);
+  transition: opacity 0.12s, filter 0.12s, transform 0.12s;
 }
-.ip-chip.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+.ip-cat:hover img {
+  opacity: 0.9;
+  filter: none;
 }
-.ip-chip.user:not(.on) {
-  border-style: dashed;
+.ip-cat.on {
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(20, 30, 50, 0.12), 0 0 0 1.5px var(--accent);
+}
+.ip-cat.on img {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.06);
+}
+.ip-cat.user::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+.ip-cat:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 .ip-search {
   display: flex;
@@ -678,6 +710,40 @@ button {
 .zoom-pct:hover {
   background: var(--hover);
 }
+.zoom.mini {
+  padding: 3px;
+}
+.zoom-mini {
+  border: 0;
+  background: transparent;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3b4250;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.zoom-mini:hover {
+  background: var(--hover);
+}
+.zoom-mini svg {
+  color: var(--muted);
+}
+.zoom.open {
+  animation: zoom-in 0.14s ease;
+  transform-origin: right center;
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.85);
+  }
+}
 .selbar {
   bottom: 12px;
   left: 50%;
@@ -891,14 +957,6 @@ button {
   }
   .ip-sets::-webkit-scrollbar {
     display: none;
-  }
-  .ip-chip {
-    padding: 7px 12px;
-    font-size: 13px;
-  }
-  .ip-icon-btn {
-    width: 38px;
-    height: 38px;
   }
   .ip-search {
     height: 40px;

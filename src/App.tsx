@@ -39,6 +39,24 @@ function Shell({ editor }: { editor: Editor }) {
   const [styleOpen, setStyleOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [zoomOpen, setZoomOpen] = useState(false)
+  const zoomRef = useRef<HTMLDivElement>(null)
+  // yakınlaştırma çubuğu: dışarı tıklayınca ya da Esc ile küçülür
+  useEffect(() => {
+    if (!zoomOpen) return
+    const onDown = (e: PointerEvent) => {
+      if (!zoomRef.current?.contains(e.target as Node)) setZoomOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomOpen(false)
+    }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [zoomOpen])
   const menuRef = useRef<HTMLDivElement>(null)
   // menü: dışarı tıklayınca ya da Esc ile kapanır
   useEffect(() => {
@@ -353,22 +371,31 @@ function Shell({ editor }: { editor: Editor }) {
         </div>
       )}
 
-      <div className="zoom panel">
-        <button className="tb-btn" title="Uzaklaş (-)" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, state.camera.z / 1.25)}>
-          <G name="minus" />
-        </button>
-        <button className="zoom-pct" title="%100" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, 1)}>
-          {zoomPct}%
-        </button>
-        <button className="tb-btn" title="Yakınlaş (+)" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, state.camera.z * 1.25)}>
-          <G name="plus" />
-        </button>
-        <button className="tb-btn" title="Hepsini göster (Shift+1)" onClick={() => editor.zoomToFit(viewport())}>
-          <G name="fit" />
-        </button>
-        <button className={`tb-btn ${state.grid ? 'active-soft' : ''}`} title="Izgara (G)" onClick={() => editor.set({ grid: !state.grid })}>
-          <G name="grid" />
-        </button>
+      <div className={`zoom panel ${zoomOpen ? 'open' : 'mini'}`} ref={zoomRef}>
+        {zoomOpen ? (
+          <>
+            <button className="tb-btn" title="Uzaklaş (-)" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, state.camera.z / 1.25)}>
+              <G name="minus" />
+            </button>
+            <button className="zoom-pct" title="%100" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, 1)}>
+              {zoomPct}%
+            </button>
+            <button className="tb-btn" title="Yakınlaş (+)" onClick={() => editor.zoomAt({ x: viewport().w / 2, y: viewport().h / 2 }, state.camera.z * 1.25)}>
+              <G name="plus" />
+            </button>
+            <button className="tb-btn" title="Hepsini göster (Shift+1)" onClick={() => editor.zoomToFit(viewport())}>
+              <G name="fit" />
+            </button>
+            <button className={`tb-btn ${state.grid ? 'active-soft' : ''}`} title="Izgara (G)" onClick={() => editor.set({ grid: !state.grid })}>
+              <G name="grid" />
+            </button>
+          </>
+        ) : (
+          <button className="zoom-mini" title="Yakınlaştırma" aria-label={`Yakınlaştırma, ${zoomPct}%`} aria-expanded={false} onClick={() => setZoomOpen(true)}>
+            <G name="search" size={16} />
+            {zoomPct}%
+          </button>
+        )}
       </div>
 
       {aboutOpen && (
