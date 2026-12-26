@@ -325,11 +325,11 @@ function Shell({ editor }: { editor: Editor }) {
         <>
           <IconPalette collapsed={!paletteOpen} onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} />
           {!paletteOpen && (
-            <button className="ip-tab" title="İkonları aç (I)" aria-label="İkonları aç" onClick={() => setPaletteOpen(true)}>
-              <G name="icons" />
-              <span>İkonlar</span>
-              <G name="expand" />
-            </button>
+            <div className="ip-tab panel">
+              <button className="ip-icon-btn" title="İkonları aç (I)" aria-label="İkonları aç" onClick={() => setPaletteOpen(true)}>
+                <G name="icons" size={18} />
+              </button>
+            </div>
           )}
         </>
       )}

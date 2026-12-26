@@ -125,17 +125,15 @@ export function IconPalette({
   return (
     <aside className={`icon-palette ${collapsed ? 'collapsed' : ''}`} aria-hidden={collapsed || undefined} inert={collapsed || undefined} onPointerDown={(e) => e.stopPropagation()}>
       <div className="ip-head">
+        <button className="ip-icon-btn ip-toggle" title={mobile ? 'Kapat' : 'Paneli küçült (I)'} aria-label={mobile ? 'Kapat' : 'Paneli küçült'} onClick={onClose}>
+          <G name={mobile ? 'close' : 'collapse'} size={18} />
+        </button>
         <div className="ip-title">
           İkonlar <span className="ip-count">{icons.length}</span>
         </div>
-        <div className="ip-actions">
-          <button className="ip-icon-btn" title="İkon paketi ekle" aria-label="İkon paketi ekle" onClick={() => setImportOpen(true)}>
-            <G name="upload" size={18} />
-          </button>
-          <button className="ip-icon-btn" title={mobile ? 'Kapat' : 'Paneli küçült (I)'} aria-label={mobile ? 'Kapat' : 'Paneli küçült'} onClick={onClose}>
-            <G name={mobile ? 'close' : 'collapse'} size={18} />
-          </button>
-        </div>
+        <button className="ip-icon-btn" title="İkon paketi ekle" aria-label="İkon paketi ekle" onClick={() => setImportOpen(true)}>
+          <G name="upload" size={18} />
+        </button>
       </div>
       <div className="ip-sets" role="tablist" aria-label="İkon setleri">
         {allSets.map((s) => (
