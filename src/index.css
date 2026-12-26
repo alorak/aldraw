@@ -1,4 +1,5 @@
 :root {
+  --side-w: 276px;
   --bg: #f8f9fb;
   --panel: #ffffff;
   --panel-border: #e3e6eb;
@@ -263,6 +264,11 @@ button {
 .topleft {
   top: 12px;
   left: 12px;
+  width: var(--side-w);
+}
+.topleft .file-name {
+  flex: 1;
+  min-width: 0;
 }
 .file-name {
   border: 1px solid transparent;
@@ -308,7 +314,7 @@ button {
   top: 64px;
   left: 12px;
   bottom: 64px;
-  width: 276px;
+  width: var(--side-w);
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 16px;
@@ -862,6 +868,7 @@ button {
     left: 8px;
     right: 8px;
     top: 8px;
+    width: auto;
   }
   .topleft .file-name {
     flex: 1;
