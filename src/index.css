@@ -929,15 +929,12 @@ button {
   .ip-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .ip-sets {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 -12px;
-    padding: 0 12px;
+  .ip-cat {
+    height: 44px;
   }
-  .ip-sets::-webkit-scrollbar {
-    display: none;
+  .ip-icon-btn {
+    width: 38px;
+    height: 38px;
   }
   .ip-search {
     height: 40px;
