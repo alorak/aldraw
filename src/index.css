@@ -308,61 +308,202 @@ button {
   top: 64px;
   left: 12px;
   bottom: 64px;
-  width: 268px;
+  width: 276px;
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(20, 30, 50, 0.1), 0 1px 3px rgba(20, 30, 50, 0.06);
   display: flex;
   flex-direction: column;
-  padding: 10px;
-  gap: 8px;
+  padding: 14px 12px 10px;
+  gap: 10px;
 }
 .ip-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0 2px;
+}
+.ip-title {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ip-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--hover);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.ip-actions {
+  display: flex;
+  gap: 2px;
+}
+.ip-icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.ip-icon-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.ip-icon-btn.danger:hover {
+  background: #fdecec;
+  color: #c62828;
+}
+.ip-icon-btn:focus-visible,
+.ip-chip:focus-visible,
+.ip-item:focus-visible,
+.im-drop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ip-sets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ip-chip {
+  border: 1px solid var(--panel-border);
+  background: #fff;
+  color: #3b4250;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.ip-chip:hover {
+  background: var(--hover);
+}
+.ip-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.ip-chip.user:not(.on) {
+  border-style: dashed;
 }
 .ip-search {
-  height: 32px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
   padding: 0 10px;
+  border-radius: 10px;
+  background: #f3f4f7;
+  border: 1px solid transparent;
+  color: var(--muted);
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+}
+.ip-search:focus-within {
+  background: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ip-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
   font: inherit;
+  font-size: 13px;
+  color: var(--text);
+}
+.ip-search input::placeholder {
+  color: #9aa1ad;
+}
+.ip-clear {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ip-clear:hover {
+  background: #e6e8ec;
 }
 .ip-grid {
   flex: 1;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   align-content: start;
-  overflow-x: hidden;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #d5d9e0 transparent;
+}
+.ip-grid::-webkit-scrollbar {
+  width: 6px;
+}
+.ip-grid::-webkit-scrollbar-thumb {
+  background: #d5d9e0;
+  border-radius: 6px;
 }
 .ip-item {
   min-width: 0;
-  border: 1px solid transparent;
+  border: 0;
   background: transparent;
-  border-radius: 9px;
-  padding: 6px 2px 4px;
+  border-radius: 12px;
+  padding: 8px 4px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   cursor: grab;
+  transition: background 0.12s;
+}
+.ip-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s;
 }
 .ip-item:hover {
-  background: var(--hover);
-  border-color: var(--panel-border);
+  background: #f2f5fb;
+}
+.ip-item:hover .ip-thumb {
+  transform: translateY(-1px);
+}
+.ip-item:active {
+  cursor: grabbing;
+  background: var(--accent-soft);
 }
 .ip-item img {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
 }
-.ip-item span {
+.ip-name {
   font-size: 11px;
-  color: var(--muted);
+  line-height: 1.25;
+  color: #5b6372;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -372,42 +513,152 @@ button {
   color: var(--muted);
   grid-column: 1 / -1;
   text-align: center;
-}
-.ip-check {
   font-size: 13px;
+  padding: 24px 0;
+}
+.ip-switch {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 4px 2px;
+  border-top: 1px solid #eef0f3;
+  font-size: 13px;
+  color: #3b4250;
+  cursor: pointer;
+  position: relative;
+  user-select: none;
 }
-.ip-foot {
+.ip-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.ip-track {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #d5d9e0;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.ip-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s;
+}
+.ip-switch input:checked + .ip-track {
+  background: var(--accent);
+}
+.ip-switch input:checked + .ip-track::after {
+  transform: translateX(16px);
+}
+.ip-switch input:focus-visible + .ip-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ikon paketi ekleme penceresi */
+.modal-back.fixed {
+  position: fixed;
+  z-index: 50;
+}
+.import-modal {
+  width: min(440px, 94vw);
+  padding: 18px 20px 20px;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
+  font-size: 13px;
 }
-.text-btn {
-  border: 1px solid var(--panel-border);
-  background: #fff;
-  border-radius: 8px;
-  padding: 7px 10px;
+.im-head {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.im-head strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+.im-lead {
+  margin: 0;
+  color: #4b5260;
+}
+.im-drop {
+  border: 1.5px dashed #c9d2e3;
+  background: #f8faff;
+  border-radius: 14px;
+  padding: 22px 12px;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  color: var(--accent);
+  transition: background 0.12s, border-color 0.12s;
 }
-.text-btn:hover {
-  background: var(--hover);
+.im-drop:hover,
+.im-drop.over {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
-.text-btn.danger {
-  color: #c62828;
+.im-drop-main {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
 }
-.ip-msg {
-  margin: 0;
+.im-drop-sub {
   font-size: 12px;
-}
-.ip-lic {
-  margin: 0;
-  font-size: 11px;
   color: var(--muted);
+}
+.im-msg {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f3f4f7;
+  font-size: 12.5px;
+}
+.im-info {
+  margin: 0;
+  padding-left: 18px;
+  color: #5b6372;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.im-sets {
+  border-top: 1px solid #eef0f3;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.im-sets-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.im-set {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 0 2px 2px;
+}
+.im-set em {
+  font-style: normal;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 4px;
 }
 
 /* alt çubuklar */
@@ -630,6 +881,27 @@ button {
   }
   .ip-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ip-sets {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+  .ip-sets::-webkit-scrollbar {
+    display: none;
+  }
+  .ip-chip {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .ip-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .ip-search {
+    height: 40px;
   }
   .toast {
     bottom: 140px;

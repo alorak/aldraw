@@ -52,6 +52,13 @@ export function G({ name, size = 20 }: { name: string; size?: number }) {
         <path {...S} d="M15 5h4v4M5 15v4h4" />
       </>
     ),
+    search: (
+      <>
+        <circle {...S} cx="11" cy="11" r="6" />
+        <path {...S} d="M20 20l-4.5-4.5" />
+      </>
+    ),
+    close: <path {...S} d="M6 6l12 12M18 6L6 18" />,
     collapse: <path {...S} d="M14 7l-5 5 5 5M19 7l-5 5 5 5" />,
     expand: <path {...S} d="M10 7l5 5-5 5M5 7l5 5-5 5" />,
     style: (
