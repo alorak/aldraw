@@ -52,6 +52,15 @@ export function G({ name, size = 20 }: { name: string; size?: number }) {
         <path {...S} d="M15 5h4v4M5 15v4h4" />
       </>
     ),
+    style: (
+      <>
+        <circle {...S} cx="12" cy="12" r="8.5" />
+        <circle cx="8.5" cy="10" r="1.6" fill="currentColor" />
+        <circle cx="12" cy="7.5" r="1.6" fill="currentColor" />
+        <circle cx="15.5" cy="10" r="1.6" fill="currentColor" />
+        <path {...S} d="M12 20.5c-1.5 0-2-1-2-2s1-2 2.5-2h2" />
+      </>
+    ),
     lock: <path {...S} d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" />,
     'dash-draw': <path {...S} d="M4 14c3-5 5 3 8-1s5-3 8 0" />,
     'dash-dashed': <path {...S} d="M3 12h5M10 12h5M17 12h4" />,

@@ -26,6 +26,7 @@ type Drag =
   | { kind: 'draw'; points: PVec[] }
   | { kind: 'arrow-end'; id: string; terminal: 'start' | 'end' }
   | { kind: 'arrow-bend'; id: string }
+  | { kind: 'pinch'; startDist: number; startZ: number; lastMid: Vec }
 
 // Bölgeler (frame) en alta eklenir
 function putShape(dr: RecordMap, s: AnyShape, atBack: boolean) {
@@ -50,6 +51,10 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
   const ref = useRef<SVGSVGElement>(null)
   const drag = useRef<Drag>({ kind: 'none' })
   const space = useRef(false)
+  // dokunmatik: aktif parmaklar ve çift dokunma algılama
+  const pointers = useRef(new Map<number, Vec>())
+  const lastTap = useRef<{ t: number; x: number; y: number } | null>(null)
+  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
   const [drawPreview, setDrawPreview] = useState<PVec[] | null>(null)
   const [size, setSize] = useState({ w: 800, h: 600 })
   const { camera, records, selected, tool } = state
@@ -103,6 +108,18 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
       if (editor.state.editingId) editor.set({ editingId: null })
     }
     ref.current!.setPointerCapture(e.pointerId)
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2) {
+      // iki parmak: yarım kalan işlemi iptal et, yakınlaştır/kaydır
+      editor.cancelGesture()
+      setDrawPreview(null)
+      if (editor.state.brush) editor.set({ brush: null })
+      const [a, b] = [...pointers.current.values()]
+      const r = ref.current!.getBoundingClientRect()
+      drag.current = { kind: 'pinch', startDist: Math.hypot(a.x - b.x, a.y - b.y) || 1, startZ: editor.state.camera.z, lastMid: { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top } }
+      return
+    }
+    if (pointers.current.size > 2) return
     const p = toPage(e)
     const st = editor.state
     if (e.button === 1 || st.tool === 'hand' || space.current) {
@@ -143,7 +160,7 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
     }
     switch (st.tool) {
       case 'select': {
-        const hit = editor.hitTest(p)
+        const hit = editor.hitTest(p, { margin: e.pointerType === 'touch' ? 14 : 6 })
         if (hit) {
           const wasSelected = st.selected.includes(hit.id)
           if (!wasSelected) editor.select(e.shiftKey ? [...st.selected, hit.id] : [hit.id])
@@ -203,7 +220,18 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
       } else if (st.hoverId) editor.set({ hoverId: null })
       return
     }
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     switch (d.kind) {
+      case 'pinch': {
+        if (pointers.current.size < 2) return
+        const [a, b] = [...pointers.current.values()]
+        const r = ref.current!.getBoundingClientRect()
+        const mid = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }
+        editor.zoomAt(mid, (d.startZ * Math.hypot(a.x - b.x, a.y - b.y)) / d.startDist)
+        editor.pan(mid.x - d.lastMid.x, mid.y - d.lastMid.y)
+        d.lastMid = mid
+        return
+      }
       case 'pan':
         editor.pan(e.clientX - d.last.x, e.clientY - d.last.y)
         d.last = { x: e.clientX, y: e.clientY }
@@ -427,9 +455,27 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
   }
 
   function onPointerUp(e: RPointerEvent<SVGSVGElement>) {
+    pointers.current.delete(e.pointerId)
     const d = drag.current
+    if (d.kind === 'pinch') {
+      if (pointers.current.size === 0) drag.current = { kind: 'none' }
+      lastTap.current = null
+      return
+    }
     drag.current = { kind: 'none' }
     const st = editor.state
+    // dokunmatikte çift dokunma = çift tıklama
+    if (e.pointerType === 'touch' && (d.kind === 'pending' || d.kind === 'brush' || d.kind === 'none')) {
+      const now = Date.now()
+      const lt = lastTap.current
+      if (lt && now - lt.t < 350 && Math.hypot(e.clientX - lt.x, e.clientY - lt.y) < 24) {
+        lastTap.current = null
+        if (d.kind === 'brush') editor.set({ brush: null })
+        onDoubleClick(e)
+        return
+      }
+      lastTap.current = { t: now, x: e.clientX, y: e.clientY }
+    }
     switch (d.kind) {
       case 'pending':
         if (d.shift && d.wasSelected && d.shapeId) editor.select(st.selected.filter((id) => id !== d.shapeId))
@@ -483,7 +529,7 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
     void e
   }
 
-  function onDoubleClick(e: React.MouseEvent) {
+  function onDoubleClick(e: { clientX: number; clientY: number }) {
     const p = toPage(e)
     const st = editor.state
     if (st.tool !== 'select') return
@@ -507,7 +553,7 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
   const single = sel.length === 1 ? sel[0] : null
   const isArrow = single?.type === 'arrow'
   const canResize = selBox && !isArrow && sel.every((s) => RESIZABLE.has(s.type) && !s.rotation && !s.isLocked) && !(single?.type === 'text' && false)
-  const hs = 8 / z
+  const hs = (coarse ? 16 : 8) / z
   let arrowHandles: { start: Vec; end: Vec; mid: Vec } | null = null
   if (isArrow && single) {
     const t = pageXform(records, single)
@@ -529,6 +575,10 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={(e) => {
+          pointers.current.delete(e.pointerId)
+          if (pointers.current.size === 0 && drag.current.kind === 'pinch') drag.current = { kind: 'none' }
+        }}
         onDoubleClick={onDoubleClick}
         onContextMenu={(e) => e.preventDefault()}
       >

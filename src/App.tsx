@@ -28,7 +28,15 @@ export default function App() {
 
 function Shell({ editor }: { editor: Editor }) {
   const state = useEditorState()
-  const [paletteOpen, setPaletteOpen] = useState(true)
+  const mobileQuery = useMemo(() => window.matchMedia('(max-width: 640px)'), [])
+  const [mobile, setMobile] = useState(mobileQuery.matches)
+  useEffect(() => {
+    const on = () => setMobile(mobileQuery.matches)
+    mobileQuery.addEventListener('change', on)
+    return () => mobileQuery.removeEventListener('change', on)
+  }, [mobileQuery])
+  const [paletteOpen, setPaletteOpen] = useState(!mobileQuery.matches)
+  const [styleOpen, setStyleOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -239,7 +247,7 @@ function Shell({ editor }: { editor: Editor }) {
   const zoomPct = Math.round(state.camera.z * 100)
   const hasSel = state.selected.length > 0
   return (
-    <div className="app">
+    <div className={`app ${mobile && styleOpen ? 'style-open' : ''}`}>
       <Canvas onDropData={onDropData} />
 
       <div className="topleft panel" ref={menuRef}>
@@ -283,11 +291,17 @@ function Shell({ editor }: { editor: Editor }) {
       </div>
 
       <div className="topright">
-        <Toolbar />
-        <StylePanel />
+        <Toolbar
+          extra={
+            <button className={`tb-btn mobile-only ${styleOpen ? 'active-soft' : ''}`} title="Stil" aria-label="Stil" onClick={() => setStyleOpen((o) => !o)}>
+              <G name="style" />
+            </button>
+          }
+        />
+        {(!mobile || styleOpen) && <StylePanel />}
       </div>
 
-      {paletteOpen && <IconPalette onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} />}
+      {paletteOpen && <IconPalette onClose={() => setPaletteOpen(false)} viewportCenter={viewportCenter} onPlaced={() => mobile && setPaletteOpen(false)} />}
 
       {hasSel && (
         <div className="selbar panel">

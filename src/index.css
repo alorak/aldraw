@@ -487,23 +487,6 @@ button {
   padding-right: 8px;
 }
 
-@media (max-width: 760px) {
-  .file-name {
-    width: 84px;
-  }
-  .icon-palette {
-    width: 220px;
-    top: 112px;
-  }
-  .topright {
-    top: 60px;
-  }
-  .toolbar > .tb-btn {
-    height: 36px;
-    min-width: 36px;
-  }
-}
-
 .modal-back {
   position: absolute;
   inset: 0;
@@ -524,4 +507,92 @@ button {
 }
 .modal ul {
   padding-left: 18px;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* dar ekran (telefon) */
+@media (max-width: 640px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+  .topleft {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+  }
+  .topleft .file-name {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .tb-btn {
+    height: 40px;
+    min-width: 40px;
+  }
+  .topright {
+    top: auto;
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .toolbar {
+    justify-content: space-between;
+    gap: 0;
+    padding: 4px;
+  }
+  .toolbar > .tb-btn {
+    height: 44px;
+    min-width: 40px;
+    flex: 1;
+  }
+  .tb-sep {
+    margin: 8px 2px;
+  }
+  .shapes-pop {
+    top: auto;
+    bottom: calc(100% + 8px);
+    right: 0;
+  }
+  .style-panel {
+    width: auto;
+    max-height: 42vh;
+  }
+  .swatch {
+    width: 44px;
+    height: 44px;
+  }
+  .zoom {
+    display: none;
+  }
+  .selbar {
+    bottom: 72px;
+  }
+  .style-open .selbar {
+    display: none;
+  }
+  .icon-palette {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 56vh;
+    border-radius: 16px 16px 0 0;
+    z-index: 15;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .ip-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .toast {
+    bottom: 140px;
+  }
+  .menu {
+    left: 0;
+  }
 }

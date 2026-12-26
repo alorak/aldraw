@@ -8,7 +8,7 @@ export const ICON_MIME = 'application/x-aldraw-icon'
 // sürükle-bırak sırasında ikonu bulabilmek için
 export const iconRegistry = new Map<string, IconDef>()
 
-export function IconPalette({ onClose, viewportCenter }: { onClose: () => void; viewportCenter: () => { x: number; y: number } }) {
+export function IconPalette({ onClose, viewportCenter, onPlaced }: { onClose: () => void; viewportCenter: () => { x: number; y: number }; onPlaced?: () => void }) {
   const editor = useEditor()
   const [setId, setSetId] = useState(BUILTIN_SETS[0].id)
   const [icons, setIcons] = useState<IconDef[]>([])
@@ -124,7 +124,10 @@ export function IconPalette({ onClose, viewportCenter }: { onClose: () => void; 
               e.dataTransfer.setData(ICON_MIME, JSON.stringify({ id: icon.id, label: withLabel }))
               e.dataTransfer.effectAllowed = 'copy'
             }}
-            onClick={() => placeIcon(editor, icon, viewportCenter(), withLabel)}
+            onClick={() => {
+              placeIcon(editor, icon, viewportCenter(), withLabel)
+              onPlaced?.()
+            }}
           >
             <img src={urls.get(icon.id)} alt="" draggable={false} />
             <span>{icon.name}</span>

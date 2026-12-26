@@ -42,7 +42,7 @@ function Btn(props: { active?: boolean; title: string; onClick: () => void; chil
   )
 }
 
-export function Toolbar() {
+export function Toolbar({ extra }: { extra?: React.ReactNode }) {
   const editor = useEditor()
   const { tool, geoKind } = useEditorState()
   const [open, setOpen] = useState(false)
@@ -81,6 +81,7 @@ export function Toolbar() {
         <G name="arrow" />
       </Btn>
       <span className="tb-sep" />
+      {extra}
       <Btn title="Şekiller" active={shapeActive} className="tb-shapes" onClick={() => setOpen((o) => !o)}>
         <G name={shapeGlyph} />
         <G name="chevron" size={14} />
