@@ -1,0 +1,13 @@
+Gömülü ikonların kaynakları ve lisansları
+
+affinity ağ sembolleri — https://github.com/ecceman/affinity — Unlicense (affinity-Unlicense.txt)
+IBM Carbon ikonları (@carbon/icons 11.94.0) — Copyright IBM Corp. — Apache-2.0 (Apache-2.0.txt)
+Kubernetes ikon seti — https://github.com/kubernetes/community/tree/master/icons — Apache-2.0 veya CC-BY-4.0 seçimli; burada Apache-2.0 (Apache-2.0.txt). Kubernetes logosu The Linux Foundation tescilli markasıdır.
+Simple Icons 16.41.0 — https://simpleicons.org — CC0-1.0 (simple-icons-CC0.md). Logolar sahiplerinin markalarıdır; ayrı lisanslı olanlar:
+- Debian: CC-BY-SA-3.0
+- Apache: Apache-2.0
+- Apache Kafka: Apache-2.0
+- Git: CC-BY-3.0
+- Jenkins: CC-BY-SA-3.0
+
+.tldr dosya biçimi tldraw 5.7 şemasına göre yazılmıştır. Şema bilgisi @tldraw/tlschema paketinden (MIT, Copyright tldraw Inc.) alınmıştır; bu paket yalnızca testlerde kullanılır.
