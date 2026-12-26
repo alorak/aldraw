@@ -11,7 +11,7 @@ import { TextEditor } from './TextEditor'
 
 type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 const HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
-const RESIZABLE = new Set(['geo', 'image', 'frame', 'text'])
+const RESIZABLE = new Set(['geo', 'image', 'frame', 'text', 'group'])
 
 type Drag =
   | { kind: 'none' }
@@ -19,7 +19,7 @@ type Drag =
   | { kind: 'pending'; start: Vec; shapeId: string; shift: boolean; wasSelected: boolean }
   | { kind: 'translate'; start: Vec; ids: string[]; box: Box; applied: Vec }
   | { kind: 'brush'; start: Vec; base: string[] }
-  | { kind: 'resize'; handle: Handle; start: Vec; box: Box; shapes: { id: string; box: Box; props: Record<string, number> }[] }
+  | { kind: 'resize'; handle: Handle; start: Vec; box: Box; shapes: { id: string; box: Box; props: Record<string, number>; origin: Vec; kids: { id: string; x: number; y: number; w?: number; h?: number }[] }[] }
   | { kind: 'create-geo'; start: Vec; id: string | null; frame: boolean }
   | { kind: 'create-arrow'; start: Vec; id: string | null; startTarget?: string }
   | { kind: 'create-line'; start: Vec; id: string | null }
@@ -89,8 +89,12 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
     return editor.screenToPage({ x: e.clientX - r.left, y: e.clientY - r.top })
   }
   const snap = (v: number) => (editor.state.grid ? Math.round(v / 10) * 10 : v)
-  const bindTarget = (p: Vec, exclude?: string) =>
-    editor.hitTest(p, { filter: (s) => s.type !== 'arrow' && s.id !== exclude && s.type !== 'draw' && s.type !== 'highlight' && s.type !== 'line' })
+  const bindTarget = (p: Vec, exclude?: string) => {
+    const hit = editor.hitTest(p, { filter: (s) => s.type !== 'arrow' && s.id !== exclude && s.type !== 'draw' && s.type !== 'highlight' && s.type !== 'line' })
+    // ikon grubunda oku ikonun kendisine bağla
+    if (hit?.type === 'group') return childrenOf(editor.state.records, hit.id).find((c) => c.type === 'image') ?? hit
+    return hit
+  }
 
   function onPointerDown(e: RPointerEvent<SVGSVGElement>) {
     if (editor.state.editingId) {
@@ -127,7 +131,13 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
         handle: handle as Handle,
         start: p,
         box,
-        shapes: editor.selectedShapes().map((s) => ({ id: s.id, box: pageBox(st.records, s), props: { w: s.props.w, h: s.props.h } })),
+        shapes: editor.selectedShapes().map((s) => ({
+          id: s.id,
+          box: pageBox(st.records, s),
+          props: { w: s.props.w, h: s.props.h },
+          origin: applyX(parentXform(st.records, s), { x: s.x, y: s.y }),
+          kids: s.type === 'group' ? childrenOf(st.records, s.id).map((k) => ({ id: k.id, x: k.x, y: k.y, w: k.props.w, h: k.props.h })) : [],
+        })),
       }
       return
     }
@@ -242,7 +252,7 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
         if (handle.includes('e')) x1 = Math.max(px, x0 + 8)
         if (handle.includes('n')) y0 = Math.min(py, y1 - 8)
         if (handle.includes('s')) y1 = Math.max(py, y0 + 8)
-        const keepAspect = e.shiftKey !== (d.shapes.length === 1 && editor.shape(d.shapes[0].id)?.type === 'image')
+        const keepAspect = e.shiftKey !== (d.shapes.length === 1 && ['image', 'group'].includes(editor.shape(d.shapes[0].id)?.type ?? '')) || d.shapes.some((o) => o.kids.length)
         let sx = (x1 - x0) / box.w
         let sy = (y1 - y0) / box.h
         if (keepAspect && handle.length === 2) {
@@ -254,8 +264,33 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
           else y1 = y0 + box.h * s
         }
         const map = new Map(d.shapes.map((s) => [s.id, s]))
-        editor.updateShapes(
-          d.shapes.map((s) => s.id),
+        const groups = d.shapes.filter((o) => o.kids.length)
+        if (groups.length) {
+          // gruplar: başlangıç noktası ölçeklenir, içindeki resimler büyür/küçülür, alt yazı ikonu izler
+          const ax = handle.includes('w') ? box.x + box.w : box.x
+          const ay = handle.includes('n') ? box.y + box.h : box.y
+          const k = handle === 'n' || handle === 's' ? sy : sx
+          editor.change(
+            (dr) => {
+              for (const o of groups) {
+                const g = dr[o.id] as AnyShape
+                const pt = parentXform(dr, g)
+                const l = invertX(pt, { x: ax + (o.origin.x - ax) * k, y: ay + (o.origin.y - ay) * k })
+                dr[o.id] = { ...g, x: l.x, y: l.y }
+                for (const kid of o.kids) {
+                  const c = dr[kid.id] as AnyShape
+                  if (!c || c.meta?.iconLabel) continue
+                  const props = typeof kid.w === 'number' ? { ...c.props, w: Math.max(1, kid.w * k), h: Math.max(1, (kid.h ?? 1) * k) } : c.props
+                  dr[kid.id] = { ...c, x: kid.x * k, y: kid.y * k, props }
+                }
+              }
+            },
+            { history: false },
+          )
+        }
+        const plain = d.shapes.filter((o) => !o.kids.length)
+        if (plain.length) editor.updateShapes(
+          plain.map((s) => s.id),
           (s) => {
             const o = map.get(s.id)!
             const nx = x0 + (o.box.x - box.x) * sx
@@ -453,7 +488,11 @@ export function Canvas({ onDropData }: { onDropData: (e: React.DragEvent, page: 
     const st = editor.state
     if (st.tool !== 'select') return
     const hit = editor.hitTest(p)
-    if (hit && ['geo', 'text', 'arrow', 'note', 'frame'].includes(hit.type)) {
+    if (hit?.type === 'group') {
+      const kids = childrenOf(editor.state.records, hit.id)
+      const label = kids.find((k) => k.meta?.iconLabel) ?? kids.find((k) => k.type === 'text')
+      if (label) editor.set({ selected: [hit.id], editingId: label.id })
+    } else if (hit && ['geo', 'text', 'arrow', 'note', 'frame'].includes(hit.type)) {
       editor.set({ selected: [hit.id], editingId: hit.id })
     } else if (!hit) {
       const s = createText(st.pageId, editor.nextIndex(st.pageId), p.x, p.y - 16, '', st.style)

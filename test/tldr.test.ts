@@ -112,3 +112,44 @@ describe('sıra anahtarları', () => {
     expect(keyAfter('a1V')).toBe('a2')
   })
 })
+
+import { placeIcon } from '../src/icons/place'
+
+describe('ikon grubu', () => {
+  const icon = { id: 'test:router', name: 'Router', svg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"/>', w: 10, h: 10 }
+  it('ikon ve alt yazı tek grup olarak eklenir, taşınınca birlikte gider ve şemadan geçer', () => {
+    const ed = new Editor()
+    placeIcon(ed, icon, { x: 100, y: 100 }, true)
+    const [gid] = ed.state.selected
+    const g = ed.state.records[gid] as any
+    expect(g.type).toBe('group')
+    const kids = Object.values(ed.state.records).filter((r: any) => r.parentId === gid) as any[]
+    expect(kids.map((k) => k.type).sort()).toEqual(['image', 'text'])
+    const label = kids.find((k) => k.type === 'text')
+    const img = kids.find((k) => k.type === 'image')
+    // alt yazı ikonun altında ortalı
+    const lw = pageBox(ed.state.records, label).w
+    expect(label.x + lw / 2).toBeCloseTo(img.x + img.props.w / 2, 3)
+    // tıklama grubu seçer
+    expect(ed.hitTest({ x: 100, y: 100 })?.id).toBe(gid)
+    const labelX = pageBox(ed.state.records, label).x
+    ed.translate([gid], 50, 0)
+    expect((ed.state.records[gid] as any).x).toBe(g.x + 50)
+    expect(pageBox(ed.state.records, ed.state.records[label.id] as any).x).toBeCloseTo(labelX + 50, 3)
+    const schema = createTLSchema()
+    for (const r of serializeTldr(ed.state.records).records) expect(() => (schema.types as any)[r.typeName].validate(r)).not.toThrow()
+  })
+
+  it('grup çözülünce şekiller sayfaya yerinde döner', () => {
+    const ed = new Editor()
+    placeIcon(ed, icon, { x: 100, y: 100 }, true)
+    const [gid] = ed.state.selected
+    const before = Object.values(ed.state.records).filter((r: any) => r.parentId === gid).map((k: any) => pageBox(ed.state.records, k))
+    ed.ungroup([gid])
+    expect(ed.state.records[gid]).toBeUndefined()
+    const after = ed.state.selected.map((id) => pageBox(ed.state.records, ed.state.records[id] as any))
+    expect(after.map((b) => Math.round(b.x)).sort()).toEqual(before.map((b) => Math.round(b.x)).sort())
+    ed.group(ed.state.selected)
+    expect((ed.state.records[ed.state.selected[0]] as any).type).toBe('group')
+  })
+})

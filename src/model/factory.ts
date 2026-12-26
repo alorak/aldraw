@@ -182,3 +182,7 @@ export function createLine(parentId: string, index: string, x: number, y: number
     },
   }
 }
+
+export function createGroup(parentId: string, index: string, x: number, y: number): AnyShape {
+  return { ...base(parentId, index, x, y), type: 'group', props: {} }
+}

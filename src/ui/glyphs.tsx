@@ -38,6 +38,20 @@ export function G({ name, size = 20 }: { name: string; size?: number }) {
     icons: <path {...S} d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
     front: <path {...S} d="M8 8h12v12H8z M4 4h10v2M4 4v10h2" />,
     back: <path {...S} d="M4 4h12v12H4z M18 8h2v12H8v-2" />,
+    group: (
+      <>
+        <rect {...S} x="3" y="3" width="18" height="18" rx="2" strokeDasharray="3 2" />
+        <rect {...S} x="7" y="7" width="6" height="6" rx="1" />
+        <rect {...S} x="11" y="11" width="6" height="6" rx="1" />
+      </>
+    ),
+    ungroup: (
+      <>
+        <rect {...S} x="4" y="4" width="7" height="7" rx="1" />
+        <rect {...S} x="13" y="13" width="7" height="7" rx="1" />
+        <path {...S} d="M15 5h4v4M5 15v4h4" />
+      </>
+    ),
     lock: <path {...S} d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" />,
     'dash-draw': <path {...S} d="M4 14c3-5 5 3 8-1s5-3 8 0" />,
     'dash-dashed': <path {...S} d="M3 12h5M10 12h5M17 12h4" />,

@@ -154,6 +154,9 @@ function Shell({ editor }: { editor: Editor }) {
           pasteCount.current++
           editor.pasteRecords(clip.current, { x: 20 * pasteCount.current, y: 20 * pasteCount.current })
         }
+      } else if (mod && k === 'g') {
+        e.preventDefault()
+        e.shiftKey ? editor.ungroup(st.selected) : editor.group(st.selected)
       } else if (mod && k === 'd') {
         e.preventDefault()
         if (st.selected.length) editor.pasteRecords(editor.copyRecords(st.selected), { x: 20, y: 20 })
@@ -271,6 +274,16 @@ function Shell({ editor }: { editor: Editor }) {
           <button className="tb-btn" title="Arkaya gönder (Shift+[)" onClick={() => editor.reorder(state.selected, 'back')}>
             <G name="back" />
           </button>
+          {state.selected.length > 1 && (
+            <button className="tb-btn" title="Grupla (Ctrl+G)" onClick={() => editor.group(state.selected)}>
+              <G name="group" />
+            </button>
+          )}
+          {editor.selectedShapes().some((s) => s.type === 'group') && (
+            <button className="tb-btn" title="Grubu çöz (Ctrl+Shift+G)" onClick={() => editor.ungroup(state.selected)}>
+              <G name="ungroup" />
+            </button>
+          )}
           <button className="tb-btn" title="Çoğalt (Ctrl+D)" onClick={() => editor.pasteRecords(editor.copyRecords(state.selected), { x: 20, y: 20 })}>
             <G name="copy" />
           </button>

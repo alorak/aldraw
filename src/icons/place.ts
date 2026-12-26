@@ -1,8 +1,6 @@
 import type { Editor } from '../model/editor'
-import { createImage, createImageAsset, createText } from '../model/factory'
+import { createGroup, createImage, createImageAsset, createText } from '../model/factory'
 import type { ImageAsset, Vec } from '../model/types'
-import { measureLine } from '../model/text'
-import { TEXT_FONT_SIZE } from '../model/styles'
 import { iconDataUrl, type IconDef } from './sets'
 
 export const ICON_SIZE = 64
@@ -18,22 +16,29 @@ export function placeIcon(editor: Editor, icon: IconDef, at: Vec, withLabel: boo
   const x = Math.round(at.x - w / 2)
   const y = Math.round(at.y - h / 2)
   const idx = editor.nextIndex(st.pageId)
-  const img = createImage(st.pageId, idx, x, y, w, h, asset.id, icon.name)
-  img.opacity = st.style.opacity
-  const ids = [img.id]
+  let topId: string
   editor.change((d) => {
     if (!existing) d[asset.id] = asset
-    d[img.id] = img
     if (withLabel) {
-      const t = createText(st.pageId, editor.nextIndex(st.pageId) + 'V', 0, y + h + 4, icon.name, { ...st.style, size: 's' }, 'middle')
-      // metni ikonun altına ortala
-      t.x = Math.round(at.x - (measureLine(icon.name, TEXT_FONT_SIZE.s, t.props.font) + 4) / 2)
+      // ikon ve alt yazısı tek bir grup: birlikte seçilir ve taşınır (.tldr'de "group" şekli)
+      const g = createGroup(st.pageId, idx, x, y)
+      g.opacity = st.style.opacity
+      const img = createImage(g.id, 'a1', 0, 0, w, h, asset.id, icon.name)
+      const t = createText(g.id, 'a2', 0, h + 4, icon.name, { ...st.style, size: 's' }, 'middle')
+      t.meta = { iconLabel: true }
+      d[g.id] = g
+      d[img.id] = img
       d[t.id] = t
-      ids.push(t.id)
+      topId = g.id
+    } else {
+      const img = createImage(st.pageId, idx, x, y, w, h, asset.id, icon.name)
+      img.opacity = st.style.opacity
+      d[img.id] = img
+      topId = img.id
     }
   })
-  editor.reparentToFrames(ids)
-  editor.set({ selected: ids, tool: 'select' })
+  editor.reparentToFrames([topId!])
+  editor.set({ selected: [topId!], tool: 'select' })
 }
 
 export async function placeImageFile(editor: Editor, file: File, at: Vec) {

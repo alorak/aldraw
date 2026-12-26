@@ -16,6 +16,7 @@ import {
   parentXform,
   pointInPolygon,
   arrowPathPoints,
+  textSize,
   type Box,
 } from './geometry'
 import type { AnyShape, ArrowBinding, ArrowShape, Camera, GeoKind, RecordMap, Vec } from './types'
@@ -84,6 +85,7 @@ export class Editor {
     const draft = { ...prev }
     fn(draft)
     cleanupBindings(draft)
+    syncIconLabels(draft)
     syncArrows(draft)
     if (opts.history !== false && !this.gestureStart) this.pushHistory(prev)
     const selected = this.state.selected.filter((id) => draft[id])
@@ -128,6 +130,7 @@ export class Editor {
 
   loadDocument(records: RecordMap, pageId: string) {
     const draft = { ...records }
+    syncIconLabels(draft)
     syncArrows(draft)
     this.past = []
     this.future = []
@@ -366,6 +369,61 @@ export class Editor {
     })
   }
 
+  /** Seçili şekilleri (aynı üst öğedekileri) bir grupta toplar */
+  group(ids: string[]) {
+    const shapes = ids.map((id) => this.shape(id)).filter((s): s is AnyShape => !!s)
+    if (shapes.length < 2) return
+    const parentId = shapes[0].parentId
+    const members = shapes.filter((s) => s.parentId === parentId)
+    if (members.length < 2) return
+    const recs = this.state.records
+    const pt = parentXform(recs, members[0])
+    const boxes = members.map((s) => pageBox(recs, s))
+    const tl = invertX(pt, { x: Math.min(...boxes.map((b) => b.x)), y: Math.min(...boxes.map((b) => b.y)) })
+    const gid = `shape:${crypto.randomUUID().replace(/-/g, '').slice(0, 21)}`
+    const sorted = [...members].sort((a, b) => (a.index < b.index ? -1 : 1))
+    const keys = sequentialKeys(sorted.length)
+    this.change((d) => {
+      d[gid] = { id: gid, typeName: 'shape', type: 'group', x: tl.x, y: tl.y, rotation: 0, index: sorted[sorted.length - 1].index, parentId, isLocked: false, opacity: 1, meta: {}, props: {} } as AnyShape
+      sorted.forEach((s, i) => (d[s.id] = { ...s, parentId: gid, x: s.x - tl.x, y: s.y - tl.y, index: keys[i] }))
+      // bir ikon ve bir metin gruplanırsa metin ikonun alt yazısı olur
+      const img = sorted.find((s) => s.type === 'image')
+      const txt = sorted.find((s) => s.type === 'text')
+      if (sorted.length === 2 && img && txt) d[txt.id] = { ...(d[txt.id] as AnyShape), meta: { ...txt.meta, iconLabel: true }, props: { ...txt.props, textAlign: 'middle' } }
+    })
+    this.select([gid])
+  }
+
+  /** Grupları çözer; içindeki şekiller grubun yerine geçer */
+  ungroup(ids: string[]) {
+    const groups = ids.map((id) => this.shape(id)).filter((s): s is AnyShape => !!s && s.type === 'group')
+    if (!groups.length) return
+    const freed: string[] = []
+    this.change((d) => {
+      for (const g of groups) {
+        const kids = childrenOf(d, g.id)
+        const gx = { x: g.x, y: g.y, r: g.rotation || 0 }
+        const siblings = childrenOf(d, g.parentId)
+        const order: string[] = []
+        for (const sib of siblings) {
+          if (sib.id === g.id) for (const k of kids) order.push(k.id)
+          else order.push(sib.id)
+        }
+        for (const k of kids) {
+          const p = applyX(gx, { x: k.x, y: k.y })
+          const meta = { ...k.meta }
+          delete meta.iconLabel
+          d[k.id] = { ...k, parentId: g.parentId, x: p.x, y: p.y, rotation: (k.rotation || 0) + gx.r, opacity: (k.opacity ?? 1) * (g.opacity ?? 1), meta }
+          freed.push(k.id)
+        }
+        delete d[g.id]
+        const keys = sequentialKeys(order.length)
+        order.forEach((id, i) => (d[id] = { ...(d[id] as AnyShape), index: keys[i] }))
+      }
+    })
+    this.select(freed)
+  }
+
   /** Şekilleri (alt öğeleri ve aralarındaki bağlarla) kopyalanabilir biçimde döndürür */
   copyRecords(ids: string[]): { shapes: AnyShape[]; bindings: ArrowBinding[]; assets: RecordMap } {
     const recs = this.state.records
@@ -451,6 +509,19 @@ function hitShape(recs: RecordMap, s: AnyShape, p: Vec, margin: number): boolean
 import { shapePoints } from './geometry'
 const linePts = (s: AnyShape) => shapePoints(s)
 const drawPts = (s: AnyShape) => shapePoints(s)
+
+/** İkon gruplarındaki alt yazıyı ikonun altında ortalı tutar */
+export function syncIconLabels(d: RecordMap) {
+  for (const r of Object.values(d)) {
+    if (!isShape(r) || r.type !== 'text' || !r.meta?.iconLabel) continue
+    const img = Object.values(d).find((x) => isShape(x) && x.parentId === r.parentId && x.type === 'image') as AnyShape | undefined
+    if (!img) continue
+    const t = textSize(r)
+    const x = img.x + img.props.w / 2 - t.w / 2
+    const y = img.y + img.props.h + 4
+    if (Math.abs(r.x - x) > 0.01 || Math.abs(r.y - y) > 0.01 || r.rotation) d[r.id] = { ...r, x, y, rotation: 0 }
+  }
+}
 
 /** Hedefi ya da oku silinmiş bağları kaldırır */
 export function cleanupBindings(d: RecordMap) {
